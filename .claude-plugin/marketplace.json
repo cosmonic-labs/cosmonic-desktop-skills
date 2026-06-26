@@ -46,6 +46,15 @@
       ]
     },
     {
+      "name": "cosmonic-desktop-skills",
+      "description": "One-shot build and deploy of WebAssembly workloads to a local Cosmonic Desktop instance using the cosmonic MCP server and wasmCloud v2 CRDs",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./cosmonic-desktop"
+      ]
+    },
+    {
       "name": "brand-guidelines",
       "description": "Cosmonic and wasmCloud brand guidelines including colors, typography, and Excalidraw diagram library",
       "source": "./",

@@ -22,6 +22,7 @@
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [cosmonic-desktop](./cosmonic-desktop) | One-shot build and deploy of WebAssembly workloads to a local Cosmonic Desktop instance via the cosmonic MCP server | `cosmonic` `wasmcloud` `deployment` `mcp` |
 | [wash](./wash) | wasmCloud Shell CLI tool for building and managing WebAssembly components | `wasmcloud` `cli` `tooling` |
 | [webassembly-component-development](./webassembly-component-development) | Comprehensive guide to WebAssembly components: WASI, composition patterns, language interop, runtime compatibility, and troubleshooting | `webassembly` `component-model` `wasi` |
 | [rust-development](./rust-development) | Expert Rust development guidance covering naming conventions, type safety, error handling, and best practices | `rust` `development` `best-practices` |
@@ -86,6 +87,7 @@ Then add to your settings:
 ## Skill Categories
 
 ### wasmCloud Development
+- **[cosmonic-desktop](./cosmonic-desktop)** - Take a plain-language request and build a working, reachable workload deployment on a local Cosmonic Desktop instance in one shot. Uses the `cosmonic` MCP server, wasmCloud v2 CRDs (`runtime.wasmcloud.dev/v1alpha1`), the Cosmonic HTTP Trigger, and the local dev OCI registry. Defaults to Rust.
 - **[wash](./wash)** - Master the wasmCloud Shell CLI tool for building, running, and managing WebAssembly components and wasmCloud applications
 
 ### WebAssembly & Component Model
