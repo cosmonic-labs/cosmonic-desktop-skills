@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://cosmonic.com">
-    <img src="https://cosmonic.com/images/cosmonic-logo-purple.svg" alt="Cosmonic" width="300" />
+    <img src="https://avatars.githubusercontent.com/u/80437882?s=96&v=4" alt="Cosmonic" width="50" />
   </a>
 </p>
 
