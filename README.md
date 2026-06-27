@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cosmonic-labs/skills/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-685BC7?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/cosmonic-labs/cosmonic-desktop-skills/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-685BC7?style=flat-square" alt="License" /></a>
   <a href="https://cosmonic.com"><img src="https://img.shields.io/badge/Built%20by-Cosmonic-685BC7?style=flat-square" alt="Built by Cosmonic" /></a>
   <a href="https://wasmcloud.com"><img src="https://img.shields.io/badge/Powered%20by-wasmCloud-00C389?style=flat-square" alt="Powered by wasmCloud" /></a>
 </p>
@@ -35,7 +35,7 @@
 Install all skills from this marketplace using the Claude Code CLI:
 
 ```bash
-/plugin marketplace add cosmonic-labs/skills
+/plugin marketplace add cosmonic-labs/cosmonic-desktop-skills
 ```
 
 This adds the entire marketplace and all its skills to your Claude Code environment.
@@ -47,8 +47,8 @@ Add individual skills to your project's `.claude/settings.json`:
 ```json
 {
   "skills": [
-    "https://github.com/cosmonic-labs/skills/tree/main/rust-development",
-    "https://github.com/cosmonic-labs/skills/tree/main/webassembly-component-development"
+    "https://github.com/cosmonic-labs/cosmonic-desktop-skills/tree/main/rust-development",
+    "https://github.com/cosmonic-labs/cosmonic-desktop-skills/tree/main/webassembly-component-development"
   ]
 }
 ```
@@ -60,7 +60,7 @@ Add individual skills to `~/.claude/settings.json` to make them available across
 ```json
 {
   "skills": [
-    "https://github.com/cosmonic-labs/skills/tree/main/rust-development"
+    "https://github.com/cosmonic-labs/cosmonic-desktop-skills/tree/main/rust-development"
   ]
 }
 ```
@@ -70,7 +70,7 @@ Add individual skills to `~/.claude/settings.json` to make them available across
 Clone this repository and reference skills locally:
 
 ```bash
-git clone https://github.com/cosmonic-labs/skills.git ~/skills
+git clone https://github.com/cosmonic-labs/cosmonic-desktop-skills.git ~/skills
 ```
 
 Then add to your settings:
@@ -87,7 +87,7 @@ Then add to your settings:
 ## Skill Categories
 
 ### wasmCloud Development
-- **[cosmonic-desktop](./cosmonic-desktop)** - Take a plain-language request and build a working, reachable workload deployment on a local Cosmonic Desktop instance in one shot. Uses the `cosmonic` MCP server, wasmCloud v2 CRDs (`runtime.wasmcloud.dev/v1alpha1`), the Cosmonic HTTP Trigger, and the local dev OCI registry. Defaults to Rust.
+- **[cosmonic-desktop](./cosmonic-desktop)** ([architecture](./cosmonic-desktop/README.md)) - Take a plain-language request and build a working, reachable workload deployment on a local Cosmonic Desktop instance in one shot. Uses the `cosmonic` MCP server, wasmCloud v2 CRDs (`runtime.wasmcloud.dev/v1alpha1`), the Cosmonic HTTP Trigger, and the local dev OCI registry. Ships copy-paste recipes, a builds-clean Rust HTTP skeleton, a per-capability template lookup table, smoke-test patterns, and a crate-compatibility guide. Defaults to Rust.
 - **[wash](./wash)** - Master the wasmCloud Shell CLI tool for building, running, and managing WebAssembly components and wasmCloud applications
 
 ### WebAssembly & Component Model
