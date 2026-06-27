@@ -71,3 +71,33 @@ build:
   command: cargo build --target wasm32-wasip2 --release
   component_path: target/wasm32-wasip2/release/hello_world.wasm
 ```
+
+## C. Unique-parts lookup table (start from the skeleton, apply the delta)
+
+The five common files are nearly identical across every template — the *only* things that change per
+capability are the **dependencies**, the **WIT world**, the **binding style**, and the **Workload
+`hostInterfaces` / `allowedHosts`**. So: **start from `assets/skeletons/rust-http/`** (it is the
+`http-hello-world` shape, already builds clean) and apply one row below. This avoids cloning a whole
+template repo just to diff it.
+
+Source of truth for these deltas: <https://github.com/wasmCloud/wasmCloud/tree/main/templates>.
+
+| Capability / template | `Cargo.toml` deps (delta) | `wit/world.wit` | Binding style | Workload additions |
+|---|---|---|---|---|
+| **Static / compute** (`http-hello-world`) | `wstd` | empty `world {}` | `wstd #[http_server]` | none (manifest §6a) |
+| **JSON API w/ routing** (`http-handler`) | `axum = { version="0.8", default-features=false, features=["json","query","matched-path"] }`, `serde = { features=["derive"] }`, `wstd`, `wstd-axum = "0.6"` | `export wasi:http/incoming-handler@0.2.2;` | `axum` Router via `wstd-axum` | none (manifest §6a) |
+| **Calls an external API** (`http-client`) | `wstd` | `import wasi:http/outgoing-handler@0.2.2;` + `export wasi:http/incoming-handler@0.2.2;` | `wstd::http::Client` (recipes §4) | add outbound `http` iface **+** `allowedHosts` (manifest §6b) |
+| **Persistent / cached state** (`http-kv-handler`) | `wit-bindgen = "0.57"`, `serde`, `serde_json` (no `wstd`) | `import wasi:keyvalue/store@0.2.0-draft;` + `export wasi:http/incoming-handler@0.2.2;` | raw `wit_bindgen::generate!` (`impl Guest`) — **not** `wstd` | add `wasi keyvalue/store` iface; pick backend in `.wash/config.yaml` `dev:` (in-memory default) |
+| **HTTP + background workers** (`http-api-with-distributed-workloads`) | per-component; api uses `wstd`, workers export `wasmcloud:messaging/handler` | api world `import wasmcloud:messaging/consumer@0.2.0;`; worker world imports consumer + `wasi:config/store`, exports `messaging/handler` | `wstd #[http_server]` (api) + `wit_bindgen` (workers) | **multi-component** Workload; add `wasmcloud messaging` iface w/ `subscriptions` config |
+| **Raw TCP service** (`service-tcp`) | `wstd` (+ sockets) | sockets world; HTTP api component fronts it | `wstd` + `wasi:sockets` | multi-component; TCP listener component + http api |
+
+Notes:
+- **Backend selection (`http-kv-handler`)**: the `BACKEND` const in `lib.rs` + a matching `dev:` key in
+  `.wash/config.yaml` (`wasi_keyvalue_path` / `wasi_keyvalue_nats_url` / `wasi_keyvalue_redis_url`).
+  Default `in_memory` loses data on restart.
+- **Multi-component templates** ship a top-level `Cargo.toml` workspace + one subdir per component,
+  each with its own `wit` world; the Workload lists every component under `spec.components` and wires
+  them with `wasmcloud:messaging`. Inspect a built image's world with `cosmonic_inspect` to confirm
+  interfaces before writing `hostInterfaces`.
+- Upstream `manifests/*.yaml` use the **nested `WorkloadDeployment`** form (and a k8s `Service`);
+  `cosmonic_apply_workload` needs the **flat `Workload`** instead — use `references/recipes.md` §6.

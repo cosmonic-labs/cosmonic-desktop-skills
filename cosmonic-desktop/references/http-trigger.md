@@ -40,7 +40,7 @@ spec:
     spec:
       components:
         - name: my-app
-          image: localhost:8080/my-app:0.1.0   # local registry, or ghcr.io/... when published
+          image: oci-registry.localhost:8200/apps/my-app:0.1.0   # local registry, or ghcr.io/... when published
       # Add extra capabilities here (NOT the inbound http one — that's derived from ingress.host):
       # hostInterfaces:
       #   - namespace: wasi

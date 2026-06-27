@@ -39,12 +39,13 @@ single pass. This skill is the orchestration playbook; the `references/` files h
      `/Users/liam/source/cosmonic/desktop/daemon/target/debug/cosmonicd`.
    - If it's not running, ask the user to start Cosmonic Desktop before continuing.
 
-3. **Local OCI registry** runs at `localhost:8080` (used for dev iteration / pushing components).
-   `cosmonic_promote` pushes there for you; you can also push manually:
+3. **Local OCI registry** runs at `oci-registry.localhost:8200` on Cosmonic Desktop (used for dev
+   iteration / pushing components). `cosmonic_promote` pushes there for you; you can also push manually:
    ```bash
-   wash oci push localhost:8080/myimage:tag ./component.wasm   # or oras / docker / crane
+   wash oci push --insecure oci-registry.localhost:8200/apps/myimage:tag ./component.wasm   # or oras / docker / crane
    ```
-   See `references/oci-registry.md` for the registry's own workload spec and `--insecure` notes.
+   Repo paths need **two segments** (`apps/<name>`). See `references/oci-registry.md` for the
+   registry's own workload spec, the `:8080` standalone alternative, and `--insecure` notes.
 
 ## The one-shot workflow
 
@@ -58,9 +59,11 @@ request → name → scaffold → implement → build → push → apply (Worklo
   `cosmonic_promote` → `cosmonic_apply_workload`. Requires the **`projects` Labs feature** to be on.
   If `cosmonic_list_templates` returns `feature_disabled`, tell the user to enable it (Settings →
   Labs, or relaunch the daemon with `COSMONIC_FLAG_PROJECTS=1`), or use Path B.
-- **Path B — wash + apply (always works, no Labs flag).** `wash new` → edit → `wash build` →
-  `wash oci push --insecure localhost:8080/<name>:<tag>` → author a `Workload` →
-  `cosmonic_apply_workload`. This is the reliable default.
+- **Path B — wash + apply (always works, no Labs flag).** Start from `assets/skeletons/rust-http/`
+  (or `wash new`) → edit → `wash build` →
+  `wash oci push --insecure oci-registry.localhost:8200/apps/<name>:<tag>` → author a `Workload` →
+  `cosmonic_apply_workload`. This is the reliable default. See `references/recipes.md` for
+  copy-paste skeletons and `references/templates.md` for the per-capability lookup table.
 
 Steps below note where the two paths diverge (scaffold/build); naming, the manifest, and verify are
 identical.
@@ -92,13 +95,16 @@ Default language is **Rust**. Two scaffolding systems — full guide in `referen
   `ts-http` (run `cosmonic_list_templates` to confirm; if it returns `feature_disabled`, enable Labs
   or switch to Path B). Returns a **project id** that flows into `cosmonic_dev` and
   `cosmonic_promote`. These are single HTTP components; add capabilities by editing `hostInterfaces`.
-- **Path B (`wash new`, always works; also for richer capability shapes — kv, messaging, outbound
-  client, TCP):** start from an upstream template:
+- **Path B (always works, no Labs flag).** Fastest start for the common HTTP case:
+  `cp -r assets/skeletons/rust-http <abs>/<PROJECT-NAME>` (builds clean offline — no network fetch),
+  then rename the crate in `Cargo.toml` + the `.wasm` in `.wash/config.yaml`. For richer capability
+  shapes, either `wash new` an upstream template or apply the matching delta from the lookup table in
+  `references/templates.md`:
   `wash new https://github.com/wasmCloud/wasmCloud.git --name <PROJECT-NAME> --subfolder templates/<name>`
 
   | If the user wants… | `templates/<name>` |
   |---|---|
-  | Minimal HTTP endpoint / starting point | `http-hello-world` |
+  | Minimal HTTP endpoint / starting point | `http-hello-world` (= the bundled skeleton) |
   | HTTP API with routing, path/query/JSON | `http-handler` (axum) |
   | To call an upstream/external HTTP API | `http-client` |
   | HTTP + persistent key-value state | `http-kv-handler` |
@@ -135,12 +141,12 @@ Follow the `webassembly-component-development` and `rust-development` skills. Us
 - **Path A:** `cosmonic_promote` builds + pushes and returns a **digest-pinned Workload draft**.
   Outward-facing — confirm with the user, then pass `confirm=true`:
   ```
-  cosmonic_promote(project_id="<id>", reference="localhost:8080/<PROJECT-NAME>:0.1.0",
+  cosmonic_promote(project_id="<id>", reference="oci-registry.localhost:8200/apps/<PROJECT-NAME>:0.1.0",
                    insecure=true, confirm=true)
   ```
 - **Path B (manual push):**
   ```bash
-  wash oci push --insecure localhost:8080/<PROJECT-NAME>:0.1.0 \
+  wash oci push --insecure oci-registry.localhost:8200/apps/<PROJECT-NAME>:0.1.0 \
     ./target/wasm32-wasip2/release/<crate>.wasm
   ```
 `insecure=true` / `--insecure` is required for the local plain-HTTP registry. See
@@ -165,7 +171,7 @@ metadata:
 spec:
   components:
     - name: <PROJECT-NAME>
-      image: localhost:8080/<PROJECT-NAME>:0.1.0   # or ghcr.io/... for published images
+      image: oci-registry.localhost:8200/apps/<PROJECT-NAME>:0.1.0   # or ghcr.io/... for published images
   hostInterfaces:
     - namespace: wasi
       package: http
@@ -191,11 +197,14 @@ component from an OCI ref or repo URL. See `references/http-trigger.md`.
 ### 7. Verify and hand off the URL
 
 - `cosmonic_list_workloads` — confirm state is running (check restarts/invocations).
-- `cosmonic_logs` — query recent logs if something's off.
-- Smoke-test the endpoint and give the user the URL:
+- `cosmonic_logs` — query recent logs if something's off (panics and `allowedHosts` egress denials
+  show up here).
+- Smoke-test the endpoint and give the user the URL. **Keep verification token-cheap** — assert a
+  status code or a single field, don't dump whole bodies into context:
   ```bash
-  curl http://<PROJECT-NAME>.localhost.cosmonic.sh:8200/
+  curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://<PROJECT-NAME>.localhost.cosmonic.sh:8200/
   ```
+  See `references/patterns-and-smoke-tests.md` for per-pattern checks and a reusable smoke script.
 
 ## HTTP Trigger guidance
 
@@ -232,9 +241,19 @@ See `references/http-trigger.md` for full examples (outbound HTTP, service sidec
 
 ## References
 
+- `references/recipes.md` — **copy-paste skeletons**: strict `Cargo.toml`, the lints cheatsheet, the
+  `wstd` HTTP + outbound-`Client` idioms, date math, and the two canonical Workload manifests. Read
+  this instead of re-deriving idioms from an existing project.
+- `references/templates.md` — template catalog, when-to-pick-which guide, and the per-capability
+  unique-parts lookup table (start from the skeleton, apply one row's delta).
+- `references/patterns-and-smoke-tests.md` — common app patterns and the token-cheap smoke tests that
+  verify each, plus a reusable smoke script.
+- `references/wasm-crate-compat.md` — will a crate build to `wasm32-wasip2`? The 30-second check,
+  failure root-causes, and a verified seed table.
 - `references/crds.md` — full wasmCloud v2 CRD reference (Artifact, Workload, WorkloadDeployment, WorkloadReplicaSet, Host) with field nesting and examples.
-- `references/templates.md` — template catalog and a when-to-pick-which decision guide.
 - `references/http-trigger.md` — Cosmonic HTTP Trigger Helm chart (Control) and Desktop equivalent.
 - `references/oci-registry.md` — local dev OCI registry workload + push commands.
+- `assets/skeletons/rust-http/` — a builds-clean Rust HTTP component to `cp -r` and edit (the
+  `http-hello-world` shape with routing, a JSON endpoint, and panic-free helpers).
 
 Related skills: **wash** (build/CLI), **webassembly-component-development**, **rust-development**.
