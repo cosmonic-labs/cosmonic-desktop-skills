@@ -17,6 +17,15 @@ This skill provides comprehensive expertise in developing WebAssembly components
 - **Threading:** Unsupported. Design single-threaded. Avoid `rayon`, threaded `tokio`, `std::thread::spawn`.
 - **wasmCloud docs:** Always use https://wasmcloud.com/docs/ — never `/docs/v1/`.
 
+## Choosing crates for wasm
+
+Pick crates by **capability, not by habit** — the popular crate is often the wrong one on wasm. Two rules:
+
+1. **Host-provided capability** (HTTP, sockets, key-value, messaging, SQL, TLS, blobstore, config, logging) → use the **WASI interface** via a thin binding (`wstd`/`wasi`/`waki`/wasmCloud SDK). Do **not** pull a native crate that drives its own sockets/threads/FS.
+2. **Pure-compute capability** (serialization, parsing, crypto, compression, codecs, math) → use the pure-Rust crate; avoid `-sys`/C and thread-bound lookalikes.
+
+Before adding any crate, resolve status in this order (escalation ladder): **look it up** in [wasm-crate-status.md](wasm-crate-status.md) → if absent, reason from the failure taxonomy in [wasm-crate-compatibility.md](wasm-crate-compatibility.md) §2 → only then burn a build cycle. Common traps from the probe data: `reqwest`/`hyper`/`tonic` (sockets) → `waki`/`wasi:http`; `openssl`/`native-tls` (C) → `rustls`; `redis`/`sled`/`sqlx` → `wasi:keyvalue`/`wasi:sqldb`; `rayon` (threads) → serial iterators; `tokio` is fine only with `rt,macros,sync,time` (its `net`/`full` features fail). Full need→crate map: [wasm-capability-map.md](wasm-capability-map.md).
+
 ## Reference Files
 
 Load the relevant file when working on the matching topic:
@@ -30,6 +39,8 @@ Load the relevant file when working on the matching topic:
 | Async with `tokio` on wasip2, `wstd` (Wasm-native async stdlib), when to choose which | [async.md](async.md) |
 | Testing (host harness, mocks, wash integration, feature flags, env setup), debugging workflow, common error patterns, `wasm-tools`/`wash inspect`, performance (minimize cross-component calls, streaming, batching) | [testing-debugging-performance.md](testing-debugging-performance.md) |
 | Documentation links, development/component-design/runtime-compat best practices, CI/CD examples, common architecture patterns (microservices, plugin, data pipeline) | [patterns-and-best-practices.md](patterns-and-best-practices.md) |
+| Choosing a crate for a capability (HTTP, KV, messaging, SQL, TLS, crypto, compression, serialization…) on wasm — need→crate map, recommend/avoid | [wasm-capability-map.md](wasm-capability-map.md) |
+| Per-crate wasip2/wasip3 status lookup (probed top crates by centrality), the failure taxonomy, reason-vs-compile modes, the `wasm-probe-rust` harness design | [wasm-crate-status.md](wasm-crate-status.md), [wasm-crate-compatibility.md](wasm-crate-compatibility.md) |
 
 ## Summary
 
