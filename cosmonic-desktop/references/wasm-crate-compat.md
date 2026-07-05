@@ -43,26 +43,6 @@ Serialization, parsing, math, codecs, templating, and rendering crates (`serde`/
 | `tokio` (net/rt) | ❌ | no sockets/threads on wasip2; use `wstd` |
 | `reqwest` (default) | ❌ | pulls a native TLS/socket stack; use `wstd::http::Client` |
 
-## Should we pre-generate a top-N compatibility list?
-
-**Yes — a curated, automated table of the top ~200 crates is worth it**, because the inputs are
-stable (crate APIs change slowly, the wasip2 target is fixed per toolchain) and the payoff is
-repeated: it turns "try it and find out" into a lookup, and prevents agents from reaching for
-`tokio`/`reqwest` and burning a build cycle to discover they don't work.
-
-Recommended approach — a small CI harness, not hand-maintenance:
-
-1. **Pick the set.** Top ~200 crates by recent downloads from the crates.io dump (filter out obvious
-   non-targets: build tools, proc-macro-only, GUI).
-2. **Compile-probe each in isolation.** For each crate, generate a throwaway lib that does
-   `use <crate>;` (default features, then `--all-features`), run
-   `cargo build --target wasm32-wasip2`, record pass/fail + the first error line.
-3. **Bucket the result** into ✅ / ⚠️ (builds with non-default features or caveats) / ❌, and capture
-   the root cause from the error (map it to the table above).
-4. **Run it in CI** on a schedule and on toolchain bumps; emit this `.md` table as an artifact so the
-   skill ships a current list. Compile-probing 200 crates is a few minutes of cached CI.
-
-Keep it as a **separate generated table** appended here, with a "generated against rustc X.Y /
-wasip2 on <date>" stamp — never hand-edit the generated rows. A runtime smoke layer (does it actually
-*work*, not just compile) is a possible phase 2, but compile-probing alone removes ~90% of the
-guesswork for the cost of a cron job.
+> **Maintainer note:** the seed table above is hand-curated. A plan to auto-generate a top-~200-crate
+> compatibility table via CI compile-probing lives in `README.md` → "Roadmap", not here — this file
+> stays agent-facing.

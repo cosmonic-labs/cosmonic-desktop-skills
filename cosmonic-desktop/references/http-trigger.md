@@ -20,6 +20,10 @@ It works in two places:
 2. **Cosmonic Control (Kubernetes)** — deploy via the `http-trigger` Helm chart (the operator
    reconciles the same CRD; Traefik → Envoy route the host).
 
+**Jump to:** [manifest (synthesize → apply)](#manifest-synthesize--apply-on-desktop) ·
+[Helm chart (Control)](#helm-chart-cosmonic-control-only) ·
+[HTTPTrigger vs raw Workload](#choosing-httptrigger-vs-raw-workloadworkloaddeployment)
+
 ## Manifest (synthesize → apply on Desktop)
 
 ```yaml

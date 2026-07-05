@@ -2,6 +2,12 @@
 
 Two scaffolding systems exist. Pick based on how you're starting the project.
 
+**Jump to:**
+[A. MCP scaffold](#a-mcp-scaffold-cosmonic_scaffold_project--needs-the-projects-labs-feature) ·
+[B. `wash new` templates](#b-wash-new-wasmcloud-upstream-templates) ·
+[project layout](#scaffolded-rust-http-project-layout) ·
+[C. unique-parts lookup table](#c-unique-parts-lookup-table-start-from-the-skeleton-apply-the-delta)
+
 ## A. MCP scaffold (`cosmonic_scaffold_project`) — needs the `projects` Labs feature
 
 The daemon's built-in scaffolder. **Gated behind a Labs flag:** if `cosmonic_list_templates` returns

@@ -4,6 +4,9 @@ The verify step (workflow step 7) is where tokens get wasted — dumping full HT
 context to "check it works." Don't. Each pattern below pairs the **app shape** with the **minimal
 checks** that prove it, written to print a status line or a single field rather than a whole body.
 
+**Jump to:** [curl idioms](#token-efficient-curl-idioms) · [pattern → smoke tests](#pattern--smoke-tests) ·
+[deploy-level checks](#deploy-level-checks-any-app) · [reusable smoke script](#reusable-smoke-script)
+
 ## Token-efficient curl idioms
 
 ```bash
@@ -89,31 +92,11 @@ slipped past review) or a **missing `allowedHosts`** entry. Both are visible in 
 
 ## Reusable smoke script
 
-Drop this next to a project as `smoke.sh` and run `H=http://<name>.localhost.cosmonic.sh:8200 ./smoke.sh`:
+Run the bundled `scripts/smoke.sh` against a deployed workload (checks home `200` + unknown-route
+`404` out of the box; add per-app assertions in the marked section):
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-H="${H:?set H to the app base URL}"
-pass=0; fail=0
-check() { # check "<desc>" "<expected-substr>" <curl-args...>
-  local desc="$1" want="$2"; shift 2
-  local got; got="$(curl -s "$@" || true)"
-  if [[ "$got" == *"$want"* ]]; then echo "ok   $desc"; ((pass++))
-  else echo "FAIL $desc (wanted '$want')"; ((fail++)); fi
-}
-code() { # code "<desc>" <expected> "<url>"
-  local desc="$1" want="$2" url="$3"
-  local got; got="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
-  if [[ "$got" == "$want" ]]; then echo "ok   $desc ($got)"; ((pass++))
-  else echo "FAIL $desc (got $got want $want)"; ((fail++)); fi
-}
-
-code "home 200"        200 "$H/"
-code "unknown 404"     404 "$H/nope"
-# add per-app assertions here, e.g.:
-# check "echo returns msg" '"message":"hi"' "$H/api/echo?msg=hi"
-
-echo "---- $pass passed, $fail failed ----"
-[[ "$fail" -eq 0 ]]
+H=http://<name>.localhost.cosmonic.sh:8200 scripts/smoke.sh
 ```
+
+Copy it next to a project if you want to keep app-specific assertions with the code.

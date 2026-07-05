@@ -24,6 +24,12 @@ There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs — those are
 
 ---
 
+**Jump to:** [which kind to author](#which-kind-to-author) · [Workload](#workload) ·
+[WorkloadDeployment](#workloaddeployment) · [Artifact](#artifact) ·
+[WorkloadReplicaSet](#workloadreplicaset) · [Host](#host) ·
+[HTTP ingress & routing](#http-ingress--hostname-routing-desktop) ·
+[status values](#workload-status-values)
+
 ## Which kind to author
 
 | Goal | Author |

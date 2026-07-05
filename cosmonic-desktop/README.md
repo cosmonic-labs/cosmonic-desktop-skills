@@ -25,6 +25,8 @@ cosmonic-desktop/
 │   ├── crds.md                           # full wasmCloud v2 CRD reference (Artifact/Workload/…)
 │   ├── http-trigger.md                   # Cosmonic HTTP Trigger (Control + Desktop equivalents)
 │   └── oci-registry.md                   # local dev OCI registry workload + push commands
+├── scripts/
+│   └── smoke.sh                          # bundled token-cheap smoke test (run against a deployed app)
 └── assets/
     └── skeletons/
         └── rust-http/                    # a builds-clean Rust HTTP component to `cp -r` and edit
@@ -58,14 +60,14 @@ name ──► scaffold ──► implement ──► build ──► push ─�
 | **A — MCP projects** | the daemon's `projects` Labs feature is **on** | `cosmonic_scaffold_project` → `cosmonic_dev` → `cosmonic_promote` → `cosmonic_apply_workload` |
 | **B — wash + apply** *(reliable default)* | always works, no Labs flag | `cp -r assets/skeletons/rust-http` (or `wash new`) → edit → `wash build` → `wash oci push` → `cosmonic_apply_workload` |
 
-## Design invariants (the things that bite if you forget them)
+## Design invariants
 
-- **wasmCloud v2 only.** `runtime.wasmcloud.dev/v1alpha1`. Never `wadm`, `wash app`, `core.wasmcloud.dev`, or wormhole/constellations.
-- **Registry is `oci-registry.localhost:8200`** on Desktop (two-segment repo paths, e.g. `apps/<name>`). `:8080` is only a standalone `wash dev` alternative.
-- **`cosmonic_apply_workload` takes a *flat* `Workload`** (top-level `spec.components` + `spec.hostInterfaces`) — *not* the nested `WorkloadDeployment`/`HTTPTrigger` form. See `recipes.md` §6.
-- **Egress is deny-by-default.** Any outbound call needs both the `outgoing-handler` interface and the host in `localResources.allowedHosts`.
-- **Host naming:** `config.host: <name>.localhost.cosmonic.sh` → reachable at `http://<name>.localhost.cosmonic.sh:8200/`. Local unsigned images need `desktop.cosmonic.com/unsafe-allow-unsigned: "true"`.
-- **Strict Rust lints** (`unwrap`/`expect`/`panic`/`indexing_slicing` denied, warnings = errors). Write panic-free from the start — `recipes.md` §2 has the cheatsheet.
+The load-bearing rules are the single source of truth in `SKILL.md` → **Hard rules** and
+**Trust & safety** — kept there, not duplicated here, to avoid drift. The three that bite hardest:
+
+- **Flat `Workload` only** for `cosmonic_apply_workload` — *not* the nested `WorkloadDeployment`/`HTTPTrigger` form (`recipes.md` §6).
+- **Egress is deny-by-default** — outbound calls need both the `outgoing-handler` interface and the host in `localResources.allowedHosts`.
+- **Strict Rust lints** (`unwrap`/`expect`/`panic`/`indexing_slicing` denied, warnings = errors) — write panic-free from the start (`recipes.md` §2).
 
 ## Why `references/recipes.md` + the skeleton exist
 
@@ -73,6 +75,17 @@ They replace the old pattern of *reading a whole example project* to re-derive t
 outbound-HTTP idioms on every build. Starting from the builds-clean skeleton and the recipe snippets
 removes that ramp-up (and the large `list_workloads` dump that used to seed naming/host conventions),
 cutting the pre-coding research overhead substantially while keeping the generated app idiomatic.
+
+## Roadmap
+
+- **Auto-generated crate-compatibility table.** Replace the hand-curated seed table in
+  `references/wasm-crate-compat.md` with a CI harness that compile-probes the top ~200 crates against
+  `wasm32-wasip2` (default + `--all-features`), buckets each ✅/⚠️/❌ with the first error line, and
+  emits a dated, generated table on a schedule / toolchain bump. Compile-probing alone removes most of
+  the guesswork; a runtime smoke layer is a possible phase 2.
+- **Evaluations.** Add an `evals/` suite with ≥3 scenarios (hello-world HTTP, outbound API + egress,
+  KV state) that assert a running URL, plus a no-skill baseline, and wire the open-standard
+  `skills-ref validate` into CI.
 
 ## Related skills
 
