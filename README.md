@@ -1,3 +1,7 @@
+This repository is no longer maintained. Cosmonic skills now live in [cosmonic-labs/skills](https://github.com/cosmonic-labs/skills).
+
+---
+
 <p align="center">
   <a href="https://cosmonic.com">
     <img src="https://avatars.githubusercontent.com/u/80437882?s=96&v=4" alt="Cosmonic" width="50" />
